@@ -2,7 +2,8 @@ name: Pokeski Role Admin Bot
 
 on:
   schedule:
-    - cron: '23 * * * *'
+    # 毎時7分・22分・37分・52分（約15分おき）に自動実行
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 jobs:
