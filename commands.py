@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 import requests
 from commands import execute_role_command
 
-MISSKEY_URL = "https://fd-sns.com"
+MISSKEY_URL = "https://pokeski.fd-sns.com/"
 TOKEN = os.environ["ROLE_ADMIN_TOKEN"]
 REPLY_TIME_LIMIT_MINUTES = 65
 
