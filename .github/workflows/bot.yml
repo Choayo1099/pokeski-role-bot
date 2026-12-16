@@ -1,0 +1,27 @@
+name: Pokeski Role Admin Bot
+
+on:
+  schedule:
+    # 他の2体（17分・43分）と被らない毎時23分に実行
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Bot
+        env:
+          ROLE_ADMIN_TOKEN: ${{ secrets.ROLE_ADMIN_TOKEN }}
+        run: python bot.py
