@@ -5,7 +5,7 @@ from commands import execute_role_command
 
 MISSKEY_URL = "https://pokeski.fd-sns.com"
 TOKEN = os.environ["ROLE_ADMIN_TOKEN"]
-REPLY_TIME_LIMIT_MINUTES = 65
+REPLY_TIME_LIMIT_MINUTES = 25
 
 HEADERS = {
     "Content-Type": "application/json",
@@ -20,6 +20,17 @@ def misskey_post(endpoint, payload):
         print(f"APIエラー [{res.status_code}] {url}: {res.text}")
         res.raise_for_status()
     return res.json() if res.text else {}
+
+def add_reaction(note_id, emoji):
+    if not emoji:
+        return
+    try:
+        misskey_post("notes/reactions/create", {
+            "noteId": note_id,
+            "reaction": emoji
+        })
+    except Exception as e:
+        print(f"リアクション失敗 ({note_id}): {e}")
 
 def check_and_process_commands():
     me = misskey_post("i", {})
@@ -58,22 +69,28 @@ def check_and_process_commands():
             if (now - created_at).total_seconds() / 60 > REPLY_TIME_LIMIT_MINUTES:
                 continue
 
+        # 自鯖（https://pokeski.fd-sns.com）のユーザーのみ許可
         sender = note.get("user", {})
         if sender.get("host") is not None:
             continue
 
         sender_username = sender.get("username", "")
         sender_id = note["userId"]
+        files = note.get("files", [])
         is_direct = False
+        reaction_emoji = None
 
         try:
-            reply_text, is_direct = execute_role_command(
-                misskey_post, note.get("text", ""), sender_id, sender_username
+            reply_text, is_direct, reaction_emoji = execute_role_command(
+                misskey_post, note.get("text", ""), sender_id, sender_username, files
             )
         except Exception as e:
             reply_text = f"❌ エラーが発生したよ：`{e}`"
+            reaction_emoji = "❌"
 
         if reply_text:
+            add_reaction(note_id, reaction_emoji)
+
             payload = {
                 "text": reply_text,
                 "replyId": note_id
