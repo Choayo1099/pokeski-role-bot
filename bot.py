@@ -3,12 +3,12 @@ import re
 from datetime import datetime, timezone
 import requests
 
-MISSKEY_URL = "https://pokeski.fd-sns.com"
+MISSKEY_URL = "https://fd-sns.com"
 TOKEN = os.environ["ROLE_ADMIN_TOKEN"]
 REPLY_TIME_LIMIT_MINUTES = 65
 
 # すべてのロールを特権で編集・削除・他人へ付与できる管理人のユーザー名（@なし）
-ADMIN_USERNAMES = ["Choayo1099"]
+ADMIN_USERNAMES = ["Admin"]
 
 HEADERS = {
     "Content-Type": "application/json",
