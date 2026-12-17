@@ -2,6 +2,7 @@ import os
 from datetime import datetime, timezone
 import requests
 from commands import execute_role_command
+from announcement_watcher import check_and_post_announcements
 
 MISSKEY_URL = "https://pokeski.fd-sns.com"
 TOKEN = os.environ["ROLE_ADMIN_TOKEN"]
@@ -42,6 +43,10 @@ def check_and_process_commands():
         "includeReplies": True,
         "includeMyRenotes": False
     })
+
+    # サーバーのお知らせ監視＆自動パブリック投稿
+    check_and_post_announcements(misskey_post, my_recent_notes)
+
     replied_note_ids = {n["replyId"] for n in my_recent_notes if n.get("replyId")}
 
     notifications = misskey_post("i/notifications", {
@@ -104,13 +109,6 @@ def check_and_process_commands():
             misskey_post("notes/create", payload)
             replied_note_ids.add(note_id)
             print(f"コマンド実行完了 ({note_id} / direct={is_direct}): {reply_text}")
-
-# bot.py の上部に追加
-from announcement_watcher import check_and_post_announcements
-
-# メイン処理内（自分のユーザーID my_id を取得した後）に追加
-check_and_post_announcements(API_TOKEN, my_id)
-
 
 if __name__ == "__main__":
     check_and_process_commands()
