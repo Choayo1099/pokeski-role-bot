@@ -1,6 +1,14 @@
+import os
 import requests
 
-INSTANCE_URL = "https://pokeski.fd-sns.com"
+INSTANCE_URL = "https://pokeski.fd-sns.com/"
+
+def get_token():
+    for key in ["MISSKEY_TOKEN", "TOKEN", "API_TOKEN", "BOT_TOKEN"]:
+        val = os.environ.get(key)
+        if val:
+            return val
+    return None
 
 def post_request(endpoint, payload):
     url = f"{INSTANCE_URL}/api/{endpoint}"
@@ -12,9 +20,20 @@ def post_request(endpoint, payload):
     res.raise_for_status()
     return res.json()
 
-def check_and_post_announcements(api_token, my_id):
+def check_and_post_announcements():
+    api_token = get_token()
+    if not api_token:
+        print("お知らせ監視スキップ: APIトークンが見つかりません。")
+        return
+
     try:
-        # サーバーのお知らせ一覧を取得
+        me = post_request("i", {"i": api_token})
+        my_id = me["id"]
+    except Exception as e:
+        print(f"自分の情報取得エラー: {e}")
+        return
+
+    try:
         announcements = post_request("announcements", {
             "i": api_token,
             "limit": 10,
@@ -28,7 +47,6 @@ def check_and_post_announcements(api_token, my_id):
         return
 
     try:
-        # マホイップbot自身の直近100件のノートを取得して重複チェック
         my_notes = post_request("users/notes", {
             "i": api_token,
             "userId": my_id,
@@ -42,7 +60,6 @@ def check_and_post_announcements(api_token, my_id):
 
     posted_texts = [n.get("text") or "" for n in my_notes]
 
-    # 古い順にチェックして未投稿のお知らせを投稿
     for ann in reversed(announcements):
         title = (ann.get("title") or "").strip()
         text = (ann.get("text") or "").strip()
@@ -50,13 +67,11 @@ def check_and_post_announcements(api_token, my_id):
             continue
 
         header = f"【サーバーお知らせ】{title}" if title else "【サーバーお知らせ】"
-        # すでに同じヘッダー（または本文冒頭）を投稿済みならスキップ
         check_key = header if title else text[:30]
         if any(check_key in p for p in posted_texts):
             continue
 
         note_body = f"{header}\n\n{text}".strip()
-        # Misskeyの文字数上限対策（安全のため3000文字以内に収める）
         if len(note_body) > 3000:
             note_body = note_body[:2990] + "\n…"
 
