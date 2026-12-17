@@ -105,5 +105,12 @@ def check_and_process_commands():
             replied_note_ids.add(note_id)
             print(f"コマンド実行完了 ({note_id} / direct={is_direct}): {reply_text}")
 
+# bot.py の上部に追加
+from announcement_watcher import check_and_post_announcements
+
+# メイン処理内（自分のユーザーID my_id を取得した後）に追加
+check_and_post_announcements(API_TOKEN, my_id)
+
+
 if __name__ == "__main__":
     check_and_process_commands()
